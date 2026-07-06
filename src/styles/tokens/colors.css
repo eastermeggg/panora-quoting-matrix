@@ -1,0 +1,62 @@
+/* Panora — Color system
+   Extracted from the "Colors" frame + brand maquette in the Figma file.
+   The palette is a warm, near-monochrome of deep evergreen greys on a sand/cream
+   canvas, with a single emerald brand accent. */
+
+:root {
+  /* ---- Sand / neutral ramp (warm greys) ---- */
+  --grey-000: #FBFBF8; /* page canvas (lightest) */
+  --grey-100: #F3F3EE; /* section / muted surface */
+  --grey-150: #EAEAE3; /* hairline fill */
+  --grey-200: #DADAD5; /* borders, dividers */
+  --grey-300: #C4C4BD;
+  --grey-400: #A9AFAC;
+  --grey-500: #909895; /* muted / placeholder text */
+  --grey-600: #546561; /* secondary text */
+  --grey-700: #2C3C39; /* strong text */
+  --grey-800: #0B2621; /* primary dark — buttons, footer, ink */
+  --grey-850: #081D19;
+  --grey-900: #041310; /* deepest */
+
+  /* Warm ink used for most body copy (rgb 42,58,54 / 107,123,118) */
+  --ink:        #2A3A36;
+  --ink-soft:   #6B7B76;
+
+  /* ---- Brand accent ---- */
+  --brand:        #0FAE92; /* Panora emerald */
+  --brand-strong: #0A8C76;
+  --brand-soft:   #E0F2EC; /* tinted surface */
+  --brand-dot:    #44D485; /* live indicator dot */
+
+  /* ---- Product / semantic (used in app mockups) ---- */
+  --spring:     #56C37E; /* positive / covered */
+  --spring-bg:  #E7F4EC;
+  --lime:       #B0E64C; /* highlight accent */
+  --red:        #DC3E42; /* alert / non-covered */
+  --red-bg:     #FBE9E9;
+  --amber:      #E9C162;
+  --amber-bg:   #FBF1DA;
+  --blue:       #2F6BFF; /* insurer/info links in product UI */
+
+  /* ---- Semantic aliases (use these in components) ---- */
+  --surface-page:    var(--grey-000);
+  --surface-muted:   var(--grey-100);
+  --surface-card:    #FFFFFF;
+  --surface-inverse: var(--grey-800);
+
+  --text-strong:   var(--grey-800);
+  --text-body:     var(--ink);
+  --text-muted:    var(--ink-soft);
+  --text-faint:    var(--grey-500);
+  --text-on-dark:  var(--grey-000);
+  --text-on-dark-muted: rgba(251, 251, 248, 0.62);
+
+  --border-subtle: var(--grey-200);
+  --border-strong: var(--grey-800);
+  --border-hair:   rgba(11, 38, 33, 0.08);
+
+  --accent:          var(--brand);
+  --accent-contrast: #FFFFFF;
+
+  --focus-ring: rgba(15, 174, 146, 0.35);
+}
