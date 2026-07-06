@@ -1,0 +1,91 @@
+@import "./fonts.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--grey-000, #FBFBF8);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:root {
+  --shadow-card-hero: 0 16px 44px -12px rgba(11, 38, 33, 0.14), 0 6px 18px -10px rgba(11, 38, 33, 0.08);
+}
+
+/* Match the prototype: the coverage card uses a stronger floating shadow than the
+   token default, so cotation surfaces reference --shadow-card overridden here. */
+.pa-page {
+  --shadow-card: 0 16px 44px -12px rgba(11, 38, 33, 0.14), 0 6px 18px -10px rgba(11, 38, 33, 0.08);
+  --shadow-lg: 0 40px 90px -24px rgba(11, 38, 33, 0.20), 0 12px 32px -16px rgba(11, 38, 33, 0.10);
+}
+
+@keyframes paPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes paShimmer {
+  0% { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+
+input::placeholder { color: #909895; }
+
+/* Timeline marker tooltip */
+.tl-marker .tl-tip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0B2621;
+  color: #FBFBF8;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 30;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+}
+.tl-marker:hover .tl-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.tl-marker:hover { z-index: 20; }
+.tl-marker .tl-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #0B2621;
+}
+
+/* In the matrix, "Être prévenu" is a hover affordance — revealed only when the
+   cell is hovered or focused. In the card views it stays always visible. */
+.pa-cell .pa-prev {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.pa-cell:hover .pa-prev,
+.pa-cell:focus-within .pa-prev {
+  opacity: 1;
+}
+
+/* Notify modal */
+@keyframes paOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes paModalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}

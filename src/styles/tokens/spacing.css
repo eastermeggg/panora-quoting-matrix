@@ -1,0 +1,48 @@
+/* Panora — Spacing, radius, shadows, motion.
+   Layout uses an 8px base with generous section padding (64–120px). */
+
+:root {
+  /* Spacing scale (8px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-30: 120px; /* section vertical rhythm */
+
+  /* Page geometry */
+  --container-max: 1280px; /* @kind other */
+  --nav-height: 80px; /* @kind spacing */
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;  /* cards, media */
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 150px; /* buttons, chips, badges */
+
+  /* Borders */
+  --border-w: 1px; /* @kind other */
+  --border-w-strong: 1.33px; /* @kind other */
+
+  /* Shadows — soft, low-spread, warm-neutral */
+  --shadow-xs: 0 1px 2px rgba(11, 38, 33, 0.05);
+  --shadow-sm: 0 2px 8px rgba(11, 38, 33, 0.06);
+  --shadow-md: 0 12px 32px -8px rgba(11, 38, 33, 0.12);
+  --shadow-lg: 0 28px 64px -16px rgba(11, 38, 33, 0.18);
+  --shadow-card: 0 1px 0 rgba(11,38,33,0.04), 0 8px 24px -12px rgba(11, 38, 33, 0.16);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* @kind other */
+  --dur-fast: 120ms; /* @kind other */
+  --dur: 220ms; /* @kind other */
+  --dur-slow: 420ms; /* @kind other */
+}
