@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Button from "../ds/Button";
+import PanoraLogo from "../ds/PanoraLogo";
 import Badge, { type BadgeTone } from "../ds/Badge";
 import OptButton from "./OptButton";
 import {
@@ -33,6 +34,11 @@ type S = CSSProperties;
 
 const VIEWS = ["Matrice", "Par assureur", "Par produit", "Par statut", "Par date", "Timeline"] as const;
 type ViewName = (typeof VIEWS)[number];
+
+// The "être prévenu" email capture writes to Notion via /api/notify, which needs
+// a server-side NOTION_TOKEN + a hosted endpoint. Off until that exists — flip to
+// true to restore the notify links, the "Soyez prévenus" footer, and the modal.
+const CAPTURE_ENABLED = false;
 
 export interface CouvertureCotationProps {
   defaultView?: ViewName;
@@ -1133,7 +1139,7 @@ export default function CouvertureCotation({
       gridClass: active ? "" : "pa-mx-full",
       capDone: capDoneV,
       capNotDone: !capDoneV,
-      showRoadmapFooter: active && selNoOffer.length > 0,
+      showRoadmapFooter: CAPTURE_ENABLED && active && selNoOffer.length > 0,
       roadmapFooterItems: selNoOffer.map((n) => ({ key: n, name: n, emoji: (prodByName[n] || ({} as Product)).emoji || "" })),
       isMatrice: activeView === "Matrice",
       isByInsurer: activeView === "Par assureur",
@@ -1331,11 +1337,8 @@ export default function CouvertureCotation({
       className="pa-page"
       style={{ fontFamily: "var(--font-sans)", color: "var(--ink)", background: "var(--grey-000)", minHeight: "100vh" }}
     >
-      {/* ============ NAV — provided by Webflow ============ */}
-      <IntegrationPlaceholder
-        title="En-tête du site — géré par Webflow"
-        note="La navigation globale (logo, menu, « Planifier une démo ») vit dans Webflow. Intégrez le module ci-dessous dans la page Webflow existante, sous l'en-tête du site."
-      />
+      {/* ============ HEADER ============ */}
+      <SiteHeader />
 
       {/* ============ HERO ============ */}
       <div ref={wrapRef} style={{ position: "relative", background: "var(--grey-000)" }}>
@@ -1364,7 +1367,7 @@ export default function CouvertureCotation({
           />
         </div>
 
-        <div style={{ position: "relative", zIndex: 1, maxWidth: 1280, margin: "0 auto", padding: "72px 32px 64px" }}>
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 1280, margin: "0 auto", padding: "128px 32px 72px" }}>
           <div
             style={{
               display: "inline-flex",
@@ -1728,7 +1731,7 @@ export default function CouvertureCotation({
                                 {cell.empty && (
                                   <>
                                     <NaBadge />
-                                    <NotifyLink className="pa-prev" onNotify={cell.onNotify} />
+                                    {CAPTURE_ENABLED && <NotifyLink className="pa-prev" onNotify={cell.onNotify} />}
                                   </>
                                 )}
                               </div>
@@ -1760,7 +1763,7 @@ export default function CouvertureCotation({
                                 {it.name}
                               </span>
                               {it.empty ? (
-                                <NotifyLink onNotify={it.onNotify} />
+                                CAPTURE_ENABLED ? <NotifyLink onNotify={it.onNotify} /> : <NaBadge />
                               ) : (
                                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                                   {it.hasDate && <span style={{ fontSize: 11.5, fontWeight: 500, color: "var(--text-faint)" }}>{it.dateLabel}</span>}
@@ -1798,7 +1801,7 @@ export default function CouvertureCotation({
                                 {it.name}
                               </span>
                               {it.empty ? (
-                                <NotifyLink onNotify={it.onNotify} />
+                                CAPTURE_ENABLED ? <NotifyLink onNotify={it.onNotify} /> : <NaBadge />
                               ) : (
                                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                                   {it.hasDate && <span style={{ fontSize: 11.5, fontWeight: 500, color: "var(--text-faint)" }}>{it.dateLabel}</span>}
@@ -2028,16 +2031,8 @@ export default function CouvertureCotation({
         )}
       </div>
 
-      {/* ============ CTA + FOOTER — provided by Webflow ============ */}
-      <div style={{ paddingBottom: 40 }}>
-        <IntegrationPlaceholder
-          title="CTA & pied de page du site — gérés par Webflow"
-          note="Le bandeau CTA (« Planifier une démo ») et le footer global du site vivent dans Webflow. Ce module s'insère entre l'en-tête et le pied de page existants."
-        />
-      </div>
-
       {/* ============ NOTIFY MODAL ============ */}
-      {capOpen && (
+      {CAPTURE_ENABLED && capOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -2297,47 +2292,82 @@ function ModalItems({ items }: { items: NotifyItem[] }) {
   );
 }
 
-// Dev-facing placeholder standing in for site chrome that lives in Webflow.
-// The real header (nav) and footer (CTA + copyright) come from the Webflow page;
-// only the module between these two placeholders should be embedded.
-function IntegrationPlaceholder({ title, note }: { title: string; note: string }) {
+// Site header — Panora logo + the two marketing CTAs. The nav (Solutions,
+// Mission) and announcement bar live in the Webflow shell; only the logo and
+// the "Se connecter" / "Planifier une démo" actions are reproduced here.
+const LOGIN_URL = "https://app.panora.co/fr/login";
+const DEMO_URL =
+  "https://meetings-eu1.hubspot.com/diane-roujou-du-paty?uuid=ba444cbf-40ec-4c3a-9817-5c3ada3bd71c";
+
+const HEADER_H = 72;
+
+function SiteHeader() {
+  // Transparent over the hero at the top; frosts into a glass bar once scrolled.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <div style={{ maxWidth: 1280, margin: "0 auto", padding: "16px 32px" }}>
+    <header
+      style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 100,
+        // Negative margin lets the hero render behind the header so the bar can
+        // sit transparently over the dark hero at the top of the page.
+        marginBottom: -HEADER_H,
+        // Dark evergreen glass keeps the cream logo + CTAs legible over anything.
+        background: scrolled ? "rgba(11,38,33,0.55)" : "transparent",
+        backdropFilter: scrolled ? "blur(16px) saturate(140%)" : "none",
+        WebkitBackdropFilter: scrolled ? "blur(16px) saturate(140%)" : "none",
+        borderBottom: scrolled ? "1px solid rgba(251,251,248,0.10)" : "1px solid transparent",
+        boxShadow: scrolled ? "0 10px 34px -16px rgba(4,19,16,0.6)" : "none",
+        transition:
+          "background 300ms ease, backdrop-filter 300ms ease, border-color 300ms ease, box-shadow 300ms ease",
+      }}
+    >
       <div
         style={{
+          maxWidth: 1280,
+          margin: "0 auto",
+          padding: "0 32px",
+          height: HEADER_H,
           display: "flex",
           alignItems: "center",
+          justifyContent: "space-between",
           gap: 16,
-          border: "1.5px dashed rgba(11,38,33,0.22)",
-          borderRadius: 12,
-          background:
-            "repeating-linear-gradient(135deg, rgba(11,38,33,0.03) 0, rgba(11,38,33,0.03) 10px, transparent 10px, transparent 22px)",
-          padding: "16px 20px",
         }}
       >
-        <span
-          style={{
-            flex: "none",
-            fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
-            fontSize: 10.5,
-            fontWeight: 600,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "var(--ink-soft)",
-            background: "rgba(11,38,33,0.06)",
-            border: "1px solid rgba(11,38,33,0.12)",
-            borderRadius: 150,
-            padding: "5px 11px",
-          }}
-        >
-          ⌗ Webflow
-        </span>
-        <div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{title}</div>
-          <div style={{ fontSize: 12.5, color: "var(--text-faint)", lineHeight: 1.5, marginTop: 2, maxWidth: 720 }}>{note}</div>
+        <a href="https://www.panora.co" aria-label="Panora — accueil" style={{ display: "inline-flex", textDecoration: "none", color: "var(--grey-000)" }}>
+          <PanoraLogo height={28} />
+        </a>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Button
+            variant="secondary"
+            onDark
+            onClick={() => {
+              window.location.href = LOGIN_URL;
+            }}
+          >
+            Se connecter
+          </Button>
+          <Button
+            variant="primary"
+            onDark
+            arrow
+            onClick={() => {
+              window.open(DEMO_URL, "_blank", "noopener,noreferrer");
+            }}
+          >
+            Planifier une démo
+          </Button>
         </div>
       </div>
-    </div>
+    </header>
   );
 }
 
