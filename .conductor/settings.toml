@@ -1,0 +1,19 @@
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+# Copy the gitignored Notion token into every new workspace so the live
+# /api/matrix and /api/notify endpoints work without redoing the README §2 setup.
+# (.env.example is tracked and ships with the checkout; only the secret .env
+# needs copying.)
+file_include_globs = ".env"
+
+[scripts]
+# React 18 + Vite 5 + TypeScript, npm (package-lock.json). Matches README §1.
+setup = "npm install"
+
+# Vite dev server. `--` forwards the flag through the npm script to vite, and
+# CONDUCTOR_PORT gives each workspace its own port so instances never collide.
+run = "npm run dev -- --port $CONDUCTOR_PORT"
+
+# Each workspace binds its own CONDUCTOR_PORT and shares no local resource
+# (no fixed port, database, or Docker stack), so parallel run is safe.
+run_mode = "concurrent"
